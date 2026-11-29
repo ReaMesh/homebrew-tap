@@ -23,9 +23,9 @@ cask "reamesh" do
   # the first launch and asks for "Open Anyway" in System Settings. Clearing
   # the flag on the whole bundle also keeps it off the extension the app
   # copies into REAPER's UserPlugins folder.
-  postflight do
-    system_command "/usr/bin/xattr",
-                   args: ["-dr", "com.apple.quarantine", "#{appdir}/ReaMesh.app"]
+  postflight_steps do
+    run "/usr/bin/xattr",
+        args: ["-dr", "com.apple.quarantine", "{{appdir}}/ReaMesh.app"]
   end
 
   uninstall quit: "com.reamesh.ReaMesh"
