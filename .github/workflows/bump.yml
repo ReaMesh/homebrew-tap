@@ -24,6 +24,9 @@ jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: write
     outputs:
       version: ${{ steps.bump.outputs.bumped }}
     env:
@@ -41,6 +44,13 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           scripts/bump.sh ${VERSION:+"$VERSION"} | tee bump.log
           grep '^bumped=' bump.log >> "$GITHUB_OUTPUT" || true
+
+      # GitHub disables scheduled workflows in public repositories after 60
+      # days without activity. Enabling the workflow on every run keeps the
+      # schedule alive between releases.
+      - name: Keep schedule enabled
+        if: always()
+        run: gh api -X PUT "repos/${GITHUB_REPOSITORY}/actions/workflows/bump.yml/enable"
 
   bump:
     needs: check
