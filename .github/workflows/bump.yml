@@ -1,0 +1,79 @@
+name: Bump cask
+
+# Looks for a new stable ReaMesh release. When there is one, a macOS job
+# points the cask at it, installs it once and pushes only if that worked.
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to pin (empty = latest stable release)"
+        required: false
+  repository_dispatch:
+    types: [reamesh-release]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bump
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.bump.outputs.bumped }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: Check for a new release
+        id: bump
+        env:
+          VERSION: ${{ inputs.version || github.event.client_payload.version }}
+        run: |
+          set -o pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          scripts/bump.sh ${VERSION:+"$VERSION"} | tee bump.log
+          grep '^bumped=' bump.log >> "$GITHUB_OUTPUT" || true
+
+  bump:
+    needs: check
+    if: needs.check.outputs.version
+    runs-on: macos-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION: ${{ needs.check.outputs.version }}
+      HOMEBREW_NO_INSTALL_CLEANUP: "1"
+      HOMEBREW_NO_ANALYTICS: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: Bump
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          scripts/bump.sh "$VERSION"
+
+      - name: Test install
+        run: |
+          brew tap reamesh/tap "$GITHUB_WORKSPACE"
+          brew trust reamesh/tap
+          brew install --cask reamesh/tap/reamesh
+          test -d /Applications/ReaMesh.app
+          if xattr -lr /Applications/ReaMesh.app | grep -q com.apple.quarantine; then
+            echo "ReaMesh.app is still quarantined" >&2
+            exit 1
+          fi
+          brew uninstall --cask reamesh/tap/reamesh
+
+      - name: Push
+        run: git push origin "HEAD:${GITHUB_REF_NAME}"

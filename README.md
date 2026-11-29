@@ -32,7 +32,16 @@ REAPER extension in `~/Library/Application Support/REAPER/UserPlugins`.
 
 ## Maintaining
 
-After a stable release is published:
+The cask follows stable releases only. Pre-releases (the Beta channel) never
+reach it.
+
+`.github/workflows/bump.yml` checks for a new stable release every six hours.
+When it finds one, a macOS runner points the cask at it, installs it, checks
+that the quarantine flag is gone and pushes the commit. A failed install
+pushes nothing.
+
+To bump right away, run the workflow by hand under Actions (optionally with a
+version), or locally:
 
 ```sh
 scripts/bump.sh          # latest stable release
