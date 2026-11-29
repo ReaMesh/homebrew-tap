@@ -2,8 +2,7 @@ cask "reamesh" do
   version "1.3.0"
   sha256 "dd26a0e14cddf0f25a150e02d2fba78693561c95aaf53c13b7e9f774666a8446"
 
-  url "https://github.com/ReaMesh/ReaMesh/releases/download/v#{version}/ReaMesh_#{version}.dmg",
-      verified: "github.com/ReaMesh/ReaMesh/"
+  url "https://github.com/ReaMesh/ReaMesh/releases/download/v#{version}/ReaMesh_#{version}.dmg"
   name "ReaMesh"
   desc "Peer-to-peer real-time collaboration for REAPER"
   homepage "https://reamesh.com/"
@@ -16,7 +15,7 @@ cask "reamesh" do
   # The app updates itself (Tauri updater) and installs the REAPER extension
   # on first launch, so the cask only ships the app.
   auto_updates true
-  depends_on macos: ">= :big_sur"
+  depends_on macos: :big_sur
 
   app "ReaMesh.app"
 
