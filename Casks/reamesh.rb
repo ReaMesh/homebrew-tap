@@ -1,6 +1,6 @@
 cask "reamesh" do
-  version "1.3.0"
-  sha256 "dd26a0e14cddf0f25a150e02d2fba78693561c95aaf53c13b7e9f774666a8446"
+  version "1.4.0"
+  sha256 "3ab2ff76680d31545fd138b5de58f28edad7274975cd6809cba5a5e66f13805d"
 
   url "https://github.com/ReaMesh/ReaMesh/releases/download/v#{version}/ReaMesh_#{version}.dmg"
   name "ReaMesh"
